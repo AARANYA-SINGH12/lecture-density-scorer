@@ -140,10 +140,3 @@ Time saved:       45 minutes
 🔴 15:00 → 20:00   Score: 3.84  (Recap of previous video)
 ```
 
----
-
-## 🧠 Built By
-
-**Aaranya Singh** — 2nd Year Engineering Student
-
----
