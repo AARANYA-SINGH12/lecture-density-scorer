@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecture Analysis Results</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #0a0a0f;
+            color: #f0ede8;
+            min-height: 100vh;
+            padding: 48px 24px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(99,179,137,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99,179,137,0.03) 1px, transparent 1px);
+            background-size: 48px 48px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(28px, 4vw, 42px);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        h1 span { color: #63b389; }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(240,237,232,0.4);
+            text-decoration: none;
+            font-size: 13px;
+            padding: 8px 16px;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .back-link:hover {
+            color: #f0ede8;
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        /* stats row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 12px;
+            padding: 20px 24px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(240,237,232,0.35);
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-family: 'Syne', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .stat-value.green { color: #63b389; }
+
+        .stat-unit {
+            font-size: 13px;
+            color: rgba(240,237,232,0.4);
+            margin-left: 4px;
+        }
+
+        /* table */
+        .table-wrap {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead tr {
+            background: rgba(255,255,255,0.04);
+        }
+
+        th {
+            padding: 14px 18px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(240,237,232,0.35);
+            font-weight: 500;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        td {
+            padding: 14px 18px;
+            font-size: 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td { border-bottom: none; }
+
+        tbody tr { transition: background 0.15s; }
+        tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+        .rating-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .rating-watch {
+            background: rgba(99,179,137,0.12);
+            color: #63b389;
+            border: 1px solid rgba(99,179,137,0.25);
+        }
+
+        .rating-skim {
+            background: rgba(236,201,75,0.1);
+            color: #d4a84b;
+            border: 1px solid rgba(236,201,75,0.2);
+        }
+
+        .rating-skip {
+            background: rgba(252,129,129,0.1);
+            color: #fc8181;
+            border: 1px solid rgba(252,129,129,0.2);
+        }
+
+        .time-cell {
+            font-family: monospace;
+            font-size: 13px;
+            color: rgba(240,237,232,0.6);
+            white-space: nowrap;
+        }
+
+        .score-cell {
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .chunk-num {
+            width: 28px; height: 28px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: rgba(240,237,232,0.5);
+        }
+
+        .preview-text {
+            color: rgba(240,237,232,0.45);
+            font-size: 13px;
+            max-width: 340px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* dense cut */
+        .dense-cut {
+            background: rgba(99,179,137,0.05);
+            border: 1px solid rgba(99,179,137,0.2);
+            border-radius: 16px;
+            padding: 28px 32px;
+            margin-bottom: 28px;
+        }
+
+        .dense-cut-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .dense-cut h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .dense-cut-sub {
+            font-size: 13px;
+            color: rgba(240,237,232,0.4);
+            margin-bottom: 16px;
+        }
+
+        .dense-cut-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(99,179,137,0.1);
+        }
+
+        .dense-cut-item:last-child { border-bottom: none; }
+
+        .dc-time {
+            font-family: monospace;
+            font-size: 13px;
+            color: #63b389;
+            white-space: nowrap;
+            padding-top: 1px;
+        }
+
+        .dc-text {
+            font-size: 13px;
+            color: rgba(240,237,232,0.5);
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <div class="top-bar">
+            <h1>{{ title }}</h1>
+            <a href="/" class="back-link">← Analyze Another</a>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-label">Total duration</div>
+                <div class="stat-value">{{ total_minutes }}<span class="stat-unit">min</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Worth watching</div>
+                <div class="stat-value green">{{ watch_minutes }}<span class="stat-unit">min</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Time saved</div>
+                <div class="stat-value">{{ total_minutes - watch_minutes }}<span class="stat-unit">min</span></div>
+            </div>
+        </div>
+
+        <!-- Dense Cut -->
+        <div class="dense-cut">
+            <div class="dense-cut-header">
+                <span style="font-size:20px;">⚡</span>
+                <h3>Your Dense Cut</h3>
+            </div>
+            <p class="dense-cut-sub">Only watch these timestamps — everything else is skim or skip.</p>
+            {% for result in results %}
+                {% if result.rating == "watch" %}
+                <div class="dense-cut-item">
+                    <span class="dc-time">{{ result.start }} → {{ result.end }}</span>
+                    <span class="dc-text">{{ result.text[:80] }}...</span>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- Full Table -->
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Time</th>
+                        <th>Score</th>
+                        <th>Rating</th>
+                        <th>Preview</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr>
+                        <td><span class="chunk-num">{{ result.chunk_number }}</span></td>
+                        <td class="time-cell">{{ result.start }} → {{ result.end }}</td>
+                        <td class="score-cell" style="color:
+                            {% if result.score >= 6.5 %}#63b389
+                            {% elif result.score >= 4.0 %}#d4a84b
+                            {% else %}#fc8181{% endif %}">
+                            {{ result.score }}
+                        </td>
+                        <td>
+                            {% if result.rating == "watch" %}
+                                <span class="rating-badge rating-watch">🟢 Watch</span>
+                            {% elif result.rating == "skim" %}
+                                <span class="rating-badge rating-skim">🟡 Skim</span>
+                            {% else %}
+                                <span class="rating-badge rating-skip">🔴 Skip</span>
+                            {% endif %}
+                        </td>
+                        <td><p class="preview-text">{{ result.text }}</p></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</body>
+</html>
