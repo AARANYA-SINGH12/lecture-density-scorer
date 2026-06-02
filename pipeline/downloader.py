@@ -1,7 +1,7 @@
 import os
 import yt_dlp
 
-def download_audio(url):
+def download_audio(url, output_path="temp/audio.mp3"):
     os.makedirs("temp", exist_ok=True)
 
     options = {
@@ -13,14 +13,14 @@ def download_audio(url):
                 "preferredquality" : "192",
             }
         ],
-        "outtmpl" : "temp/audio.%(ext)s",
+        "outtmpl": output_path.replace(".mp3", ".%(ext)s"),
         "quiet" : True
     }
 
     with yt_dlp.YoutubeDL(options) as ydl:
         ydl.download([url])
 
-    return "temp/audio.mp3"
+    return output_path
 
 def get_video_title(url):
     try:

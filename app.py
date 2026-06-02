@@ -19,6 +19,10 @@ def format_time(seconds):
 
 app = Flask(__name__)
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+TEMP_DIR = os.path.join(BASE_DIR, "temp")
+os.makedirs(TEMP_DIR, exist_ok=True)
+
 
 @app.route("/")
 def index():
@@ -33,13 +37,14 @@ def analyze():
     
     title = get_video_title(url)
 
-    if os.path.exists("temp/audio.mp3"):
-        os.remove("temp/audio.mp3")
+    if os.path.exists(os.path.join(TEMP_DIR, "audio.mp3")):
+        os.remove(os.path.join(TEMP_DIR, "audio.mp3"))
     
     try:
         #run the pipeline
-        download_audio(url)
-        segments = transcribe("temp/audio.mp3")
+        audio_path = os.path.join(TEMP_DIR, "audio.mp3")
+        download_audio(url, audio_path)
+        segments = transcribe(os.path.join(TEMP_DIR, "audio.mp3"))
         chunks = chunk_segments(segments)
 
         # score every chunk
@@ -79,8 +84,8 @@ def analyze():
                                 title = title)
 
     except Exception as e:
-        if os.path.exists("temp/audio.mp3"):
-            os.remove("temp/audio.mp3")
+        if os.path.exists(os.path.join(TEMP_DIR, "audio.mp3")):
+            os.remove(os.path.join(TEMP_DIR, "audio.mp3"))
         return render_template("index.html", error="Something went wrong. Please try another URL.")
 
 
